@@ -178,9 +178,16 @@ testHausman <- function(
   p_normal  <- 2*pnorm(abs(t), mean = 0, sd = 1, lower.tail = FALSE) 
   # ci_percentile <- out_infer$User_fun$CI_percentile 
   
+  # One row per regressor and one per first stage residual of each equation
+  # for which instruments are given
+  m        <- out$Information$Model
+  dep_vars <- rownames(m$structural)[rowSums(m$structural) != 0]
+  dep_vars <- intersect(dep_vars, names(m$instruments))
+  n_coef   <- rowSums(m$structural[dep_vars, , drop = FALSE] != 0) +
+    sapply(m$instruments[dep_vars], nrow)
+
   out_data_frame <- data.frame(
-    "Dep_construct" = rep(out$Information$Model$cons_endo, 
-                           sapply(out$Information$Model$instruments, sum)),
+    "Dep_construct" = rep(dep_vars, n_coef),
     "Name"       = names(beta),
     "Estimate"   = beta,
     "Std_error"  = se,
