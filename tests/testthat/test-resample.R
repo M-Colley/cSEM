@@ -21,3 +21,18 @@ test_that("reverseSign() flips only parameters whose sign differs", {
   expect_equal(out$Total_effect, x_ref$Total_effect)
   expect_equal(out$Indirect_effect, x_ref$Indirect_effect)
 })
+
+## resampleData() -------------------------------------------------------------
+test_that("resampleData() ignores a user object called data_split", {
+  assign("data_split", list(train = iris[1:5, ], test = iris[6:10, ]), 
+         envir = globalenv())
+  on.exit(rm("data_split", envir = globalenv()))
+  
+  out <- resampleData(.data = threecommonfactors, .resample_method = "bootstrap",
+                      .R = 3, .seed = 1)
+  expect_length(out, 3)
+  expect_equal(dim(out[[1]]), dim(threecommonfactors))
+  
+  out <- resampleData(.data = threecommonfactors, .resample_method = "jackknife")
+  expect_length(out, nrow(threecommonfactors))
+})

@@ -149,6 +149,9 @@ resampleData <- function(
   future::plan("sequential")
   
   ## Get data set
+  # Only grouped data is split
+  data_split <- NULL
+
   if(is.null(.data)) {
     ## Get information according to class of object
     if(any(class(.object) %in% "cSEMResults_default")) {
@@ -241,14 +244,14 @@ resampleData <- function(
   ## Choose resampling method
   out <- switch (.resample_method,
     "jackknife"   = {
-      if(exists("data_split")) {
+      if(!is.null(data_split)) {
         future.apply::future_lapply(data_split, function(y) future.apply::future_lapply(1:nrow(y), function(x) y[-x, ]))
       } else {
         future.apply::future_lapply(1:nrow(data), function(x) data[-x, ]) 
       }
     },
     "bootstrap"   = {
-      if(exists("data_split")) {
+      if(!is.null(data_split)) {
         future.apply::future_lapply(data_split, function(y) {
           future.apply::future_lapply(1:.R, function(x) {
             y[sample(1:nrow(y), size = nrow(y), replace = TRUE), ]
@@ -290,7 +293,7 @@ resampleData <- function(
       # k-fold cross-validation (=draw k samples of equal size.).
       # Note the last sample may contain less observations if equal sized
       # samples are not possible
-      if(exists("data_split")) {
+      if(!is.null(data_split)) {
         ## The number of folds cannot be larger than the minimum number of
         ## rows/observations for all data sets in data_split
         if(max(sapply(data_split, nrow)) < .cv_folds) {
