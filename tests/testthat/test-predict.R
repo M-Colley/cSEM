@@ -163,3 +163,16 @@ test_that("predict() lm benchmark matches lm() with cross-validation", {
   }))
   expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
 })
+
+test_that("the UM, UR and UD proportions of predict() add up to one", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  m <- predict(csem(satisfaction, model), .benchmark = "unit",
+               .test_data = satisfaction[201:250, ])$Prediction_metrics
+
+  expect_equal(m$UM_target + m$UR_target + m$UD_target, rep(1, 3))
+  expect_equal(m$UM_benchmark + m$UR_benchmark + m$UD_benchmark, rep(1, 3))
+})
