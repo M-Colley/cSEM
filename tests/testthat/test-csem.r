@@ -400,3 +400,18 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+test_that("csem() ignores unused levels of a factor given to .id", {
+  dat <- as.data.frame(threecommonfactors)
+  dat$group <- factor(rep(c("a", "b"), 250), levels = c("a", "b", "c"))
+  model <- "
+  eta2 ~ eta1
+  eta1 =~ y11 + y12 + y13
+  eta2 =~ y21 + y22 + y23
+  "
+  res <- csem(dat, model, .id = "group")
+  ref <- csem(droplevels(dat), model, .id = "group")
+
+  expect_named(res, c("a", "b"))
+  expect_equal(res$a$Estimates$Path_estimates, ref$a$Estimates$Path_estimates)
+})

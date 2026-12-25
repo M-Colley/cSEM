@@ -420,7 +420,7 @@ csem <- function(
       .data <- as.data.frame(.data)
     }
     
-    data_split <- split(.data, f = .data[, .id])
+    data_split <- split(.data, f = .data[, .id], drop = TRUE)
     out <- lapply(data_split, function(x) {
       if(is.numeric(.id)) {
         args_needed[[".data"]] <- x[, -.id]

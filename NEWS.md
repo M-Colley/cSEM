@@ -1,5 +1,8 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix `csem()` failing when the column given to `.id` is a factor with unused
+  levels, for example after subsetting the data. Unused levels are now dropped.
+
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
   of squared loadings divided by the largest eigenvalue over constructs
